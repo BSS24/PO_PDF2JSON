@@ -1,0 +1,34 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:        # allows manual trigger from GitHub UI
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install pdfplumber pyinstaller
+
+      - name: Build EXE
+        run: |
+          pyinstaller --onefile --name po_pdf_to_json --collect-all pdfplumber --collect-all pdfminer --collect-all pypdfium2 po_pdf_to_json.py
+
+      - name: Upload EXE as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: po_pdf_to_json_windows
+          path: dist\po_pdf_to_json.exe
+          retention-days: 30
